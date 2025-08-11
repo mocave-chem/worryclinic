@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>익명 고민 상담방</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Nanum Pen Script Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+    <!-- S-Core Dream Font from Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* 기본 폰트와 배경색 설정 */
+        body {
+            font-family: 'S-Core Dream', 'Roboto', sans-serif;
+            background-color: #fce4ec; /* 부드러운 핑크빛 배경 */
+            color: #4a5568;
+        }
+        h1, h2 {
+            font-family: 'Nanum Pen Script', cursive;
+        }
+
+        /* Cyworld 느낌을 위한 사용자 정의 스타일 */
+        .cyworld-card {
+            background-color: #ffffff;
+            border: 2px solid #ffb6c1; /* 딸기우유색 테두리 */
+            box-shadow: 5px 5px 0px #f48fb1; /* 그림자 효과 */
+            border-radius: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .cyworld-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 8px 8px 0px #f48fb1;
+        }
+
+        /* 버튼 스타일 */
+        .cyworld-btn {
+            background-color: #ffc0cb; /* 핑크색 */
+            color: #fff;
+            border: none;
+            border-radius: 9999px; /* 완전 둥근 버튼 */
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+            font-weight: bold;
+        }
+        .cyworld-btn:hover {
+            background-color: #ff69b4; /* 핫핑크 */
+            transform: translateY(-2px);
+        }
+
+        .cyworld-icon-btn {
+            position: relative;
+            background-color: transparent;
+            border: none;
+            padding: 0.5rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .cyworld-icon-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .tab-btn {
+            background-color: #ffe4e6;
+            color: #d12c6a;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background-color: #d12c6a;
+            color: #fff;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .highlight {
+            background-color: yellow;
+            font-weight: bold;
+            padding: 0 2px;
+            border-radius: 4px;
+        }
+
+        /* 블러 효과 */
+        .blur-content {
+            filter: blur(5px);
+            user-select: none; /* 드래그 방지 */
+            cursor: pointer;
+        }
+
+        /* 모달 스타일 */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(5px);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            padding: 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* 토글 스위치 스타일 */
+        .switch-container {
+            display: flex;
+            align-items: center;
+        }
+        .switch-label {
+            margin-right: 0.5rem;
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #f48fb1;
+            transition: .4s;
+            border-radius: 24px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #4CAF50;
+        }
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- 메인 컨테이너 -->
+    <div class="max-w-4xl mx-auto space-y-8">
+
+        <!-- 헤더 및 상담소 아이콘 -->
+        <header class="flex justify-between items-center bg-white p-4 rounded-xl shadow-md border-2 border-pink-300">
+            <h1 class="text-3xl md:text-4xl font-bold text-pink-500 text-center flex-grow">익명 고민 상담방 💌</h1>
+            <div class="flex space-x-2 items-center">
+                <button id="search-btn" class="cyworld-icon-btn text-2xl">🔍</button>
+                <button id="inbox-icon-btn" class="cyworld-icon-btn">
+                    <span class="text-3xl">📮</span>
+                    <span id="inbox-count" class="absolute top-0 right-0 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded-full scale-0 transition-transform">0</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- 검색 입력 필드 -->
+        <div id="search-container" class="cyworld-card p-4 hidden">
+            <label for="search-input" class="block text-gray-700 font-bold mb-2">키워드 검색</label>
+            <input type="text" id="search-input" placeholder="검색어를 입력하세요..." class="w-full p-3 rounded-lg border-2 border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-400">
+        </div>
+
+        <!-- 고민 작성 섹션 -->
+        <div class="cyworld-card p-6 md:p-8">
+            <h2 class="text-2xl md:text-3xl font-bold text-pink-500 mb-4">고민을 남겨주세요 ✏️</h2>
+            
+            <!-- 날짜 선택 -->
+            <div class="mb-4">
+                <label for="post-date" class="block text-gray-700 font-bold mb-2">오늘 날짜 🗓️</label>
+                <input type="date" id="post-date" class="w-full p-3 rounded-lg border-2 border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-400">
+            </div>
+
+            <!-- 고민 내용 입력 -->
+            <div class="mb-6">
+                <label for="worry-content" class="block text-gray-700 font-bold mb-2">고민 내용 🤔</label>
+                <textarea id="worry-content" rows="6" placeholder="여기에 솔직한 마음을 적어주세요..." class="w-full p-4 rounded-lg border-2 border-pink-300 focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+            </div>
+
+            <!-- 버튼들 -->
+            <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                <button id="teacher-btn" class="cyworld-btn p-4 flex-1 bg-purple-400 hover:bg-purple-600">선생님에게만 🔒</button>
+                <button id="friends-btn" class="cyworld-btn p-4 flex-1 bg-blue-400 hover:bg-blue-600">친구들과 공유하기 👥</button>
+            </div>
+        </div>
+
+        <!-- 고민 상담소 섹션 -->
+        <div id="inbox-container" class="space-y-6">
+            <h2 class="text-2xl md:text-3xl font-bold text-pink-500 text-center">나의 고민 상담소 📮</h2>
+            
+            <!-- 필터 탭 -->
+            <div class="flex justify-center space-x-2 mb-4">
+                <button id="tab-all" class="tab-btn active px-4 py-2 rounded-full">전체</button>
+                <button id="tab-teacher" class="tab-btn px-4 py-2 rounded-full">선생님 전용</button>
+                <button id="tab-friends" class="tab-btn px-4 py-2 rounded-full">친구 공유</button>
+                <button id="tab-waiting" class="tab-btn px-4 py-2 rounded-full">답변 대기</button>
+            </div>
+
+            <div id="posts-list" class="space-y-4">
+                <!-- 고민 게시물들이 여기에 동적으로 추가됩니다 -->
+            </div>
+
+            <div id="load-more-container" class="text-center mt-8 hidden">
+                <button id="load-more-btn" class="cyworld-btn p-3 px-8 text-sm">더 불러오기 🫶</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 비밀번호 입력 모달 -->
+    <div id="password-modal" class="modal">
+        <div class="modal-content p-8 max-w-sm w-full text-center">
+            <p class="text-xl font-bold mb-4">비밀번호를 입력하세요 🔐</p>
+            <input type="password" id="password-input" class="w-full p-3 rounded-lg border-2 border-gray-300 mb-4 text-center" placeholder="비밀번호">
+            <button id="password-submit-btn" class="cyworld-btn w-full p-3 bg-pink-500 hover:bg-pink-700">확인</button>
+        </div>
+    </div>
+    
+    <!-- 메시지 모달 -->
+    <div id="message-modal" class="modal">
+        <div class="modal-content p-8 max-w-sm w-full text-center">
+            <p id="message-text" class="text-xl font-bold mb-4"></p>
+            <button id="message-close-btn" class="cyworld-btn w-full p-3 bg-pink-500 hover:bg-pink-700">확인</button>
+        </div>
+    </div>
+
+    <!-- JavaScript 로직 -->
+    <script>
+        // DOM 요소들을 변수에 저장합니다.
+        const dateInput = document.getElementById('post-date');
+        const contentInput = document.getElementById('worry-content');
+        const teacherBtn = document.getElementById('teacher-btn');
+        const friendsBtn = document.getElementById('friends-btn');
+        const postsList = document.getElementById('posts-list');
+        const inboxCount = document.getElementById('inbox-count');
+        const inboxIconBtn = document.getElementById('inbox-icon-btn');
+        const inboxContainer = document.getElementById('inbox-container');
+        const passwordModal = document.getElementById('password-modal');
+        const passwordInput = document.getElementById('password-input');
+        const passwordSubmitBtn = document.getElementById('password-submit-btn');
+        const messageModal = document.getElementById('message-modal');
+        const messageText = document.getElementById('message-text');
+        const messageCloseBtn = document.getElementById('message-close-btn');
+        const loadMoreBtn = document.getElementById('load-more-btn');
+        const loadMoreContainer = document.getElementById('load-more-container');
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const searchBtn = document.getElementById('search-btn');
+        const searchContainer = document.getElementById('search-container');
+        const searchInput = document.getElementById('search-input');
+
+        // 비밀번호 (천사)
+        const PASSWORD = '1004';
+        const POSTS_PER_PAGE = 5;
+        let currentPage = 0;
+        let currentFilter = 'all';
+        let currentSearchTerm = '';
+
+        // 핑크퐁 캐릭터 이름을 사용한 닉네임 목록
+        const PINKFONG_CHARACTERS = ['핑크퐁', '아기상어', '호기', '뚜루뚜루', '밤밤', '튼튼쌤', '뚜뚜', '포키'];
+
+        // localStorage에서 'posts' 데이터를 가져오거나, 없으면 빈 배열을 사용합니다.
+        let posts = JSON.parse(localStorage.getItem('posts')) || [];
+
+        // 페이지 로드 시 오늘 날짜를 기본값으로 설정합니다.
+        dateInput.valueAsDate = new Date();
+
+        // 페이지 로드 시 기존 게시물을 렌더링하고, 알림 카운트를 업데이트합니다.
+        document.addEventListener('DOMContentLoaded', () => {
+            // 100일 경과 게시물 자동 삭제
+            const today = new Date();
+            const hundredDaysAgo = new Date(today);
+            hundredDaysAgo.setDate(today.getDate() - 100);
+            
+            posts = posts.filter(post => {
+                const postDate = new Date(post.date);
+                return postDate > hundredDaysAgo;
+            });
+            
+            savePosts();
+            renderPosts();
+            updateInboxCount();
+            
+            // 상담소 컨테이너를 기본적으로 숨깁니다.
+            inboxContainer.classList.add('hidden');
+        });
+        
+        // 검색 버튼 클릭 이벤트
+        searchBtn.addEventListener('click', () => {
+            searchContainer.classList.toggle('hidden');
+            if (!searchContainer.classList.contains('hidden')) {
+                searchInput.focus();
+            }
+        });
+
+        // 검색어 입력 이벤트
+        searchInput.addEventListener('input', (event) => {
+            currentSearchTerm = event.target.value.trim().toLowerCase();
+            currentPage = 0;
+            renderPosts();
+        });
+
+        // 랜덤 닉네임 생성 함수
+        function generateNickname() {
+            const randomName = PINKFONG_CHARACTERS[Math.floor(Math.random() * PINKFONG_CHARACTERS.length)];
+            const randomNumber = Math.floor(Math.random() * 900) + 100;
+            return `${randomName}${randomNumber}🧸`;
+        }
+
+        // 상담소 아이콘 클릭 이벤트 리스너
+        inboxIconBtn.addEventListener('click', () => {
+            inboxContainer.classList.toggle('hidden');
+        });
+
+        // 데이터를 localStorage에 저장하는 함수
+        function savePosts() {
+            localStorage.setItem('posts', JSON.stringify(posts));
+        }
+
+        // 알림 카운트를 업데이트하는 함수
+        function updateInboxCount() {
+            // 해결되지 않은(isResolved: false) 게시물만 카운트합니다.
+            const count = posts.filter(post => !post.isResolved).length;
+            inboxCount.textContent = count;
+            if (count > 0) {
+                inboxCount.classList.add('scale-100');
+            } else {
+                inboxCount.classList.remove('scale-100');
+            }
+        }
+        
+        // 메시지 모달을 띄우는 함수
+        function showMessageModal(message) {
+            messageText.textContent = message;
+            messageModal.style.display = 'flex';
+        }
+
+        // 게시물 데이터를 기반으로 HTML 요소를 생성하는 함수
+        function createPostElement(post) {
+            const postElement = document.createElement('div');
+            postElement.className = 'cyworld-card p-6 relative';
+            postElement.dataset.postId = post.id; // 게시물 ID를 데이터 속성으로 저장
+
+            // 비밀 게시물일 경우 블러 처리
+            const isPrivateClass = post.isPrivate ? 'blur-content' : '';
+            
+            // 검색어 하이라이트
+            let highlightedContent = post.content;
+            if (currentSearchTerm) {
+                const regex = new RegExp(`(${currentSearchTerm})`, 'gi');
+                highlightedContent = post.content.replace(regex, `<span class="highlight">$1</span>`);
+            }
+
+            // 댓글 목록 HTML 생성
+            const commentsHtml = post.comments.map(comment =>
+                `<p class="text-sm text-gray-500 pl-4 border-l-2 border-gray-200 mt-2">💬 ${comment}</p>`
+            ).join('');
+
+            postElement.innerHTML = `
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <h3 class="font-bold text-gray-800 text-lg">${post.date}</h3>
+                        <p class="text-sm text-gray-500 mt-1">작성자: ${post.nickname}</p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                        <div class="text-xl">
+                            ${post.isPrivate ? '🔒' : '💖'}
+                        </div>
+                        <!-- 해결/대기 상태를 토글하는 스위치 버튼 -->
+                        <div class="switch-container">
+                            <span id="label-resolved-${post.id}" class="switch-label ${post.isResolved ? 'font-bold text-green-500' : ''}">해결</span>
+                            <label class="switch">
+                                <input type="checkbox" class="status-toggle" data-post-id="${post.id}" ${post.isResolved ? 'checked' : ''}>
+                                <span class="slider"></span>
+                            </label>
+                            <span id="label-waiting-${post.id}" class="switch-label ${!post.isResolved ? 'font-bold text-orange-500' : ''}">대기</span>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-gray-700 mb-4 whitespace-pre-wrap ${isPrivateClass}">${highlightedContent}</p>
+                <div class="mt-4">
+                    <h4 class="font-bold text-sm text-gray-600 mb-2">댓글 달기 👇</h4>
+                    <div class="flex space-x-2">
+                        <input type="text" class="comment-input w-full p-2 text-sm rounded-lg border-2 border-pink-300" placeholder="댓글을 남겨주세요...">
+                        <button class="add-comment-btn cyworld-btn px-4 py-2 text-sm">등록</button>
+                    </div>
+                    <div class="comments-list mt-4">
+                        ${commentsHtml}
+                    </div>
+                </div>
+            `;
+            
+            // 비밀 게시물 클릭 이벤트 추가
+            if (post.isPrivate) {
+                const contentElement = postElement.querySelector('.blur-content');
+                contentElement.addEventListener('click', () => {
+                    passwordModal.style.display = 'flex';
+                    passwordModal.dataset.postId = post.id;
+                    passwordInput.focus();
+                });
+            }
+            
+            // 댓글 등록 버튼 이벤트 추가
+            const addCommentBtn = postElement.querySelector('.add-comment-btn');
+            addCommentBtn.addEventListener('click', () => {
+                const commentInput = postElement.querySelector('.comment-input');
+                const commentText = commentInput.value.trim();
+                if (commentText) {
+                    const postId = postElement.dataset.postId;
+                    const postToUpdate = posts.find(p => p.id === postId);
+                    postToUpdate.comments.push(commentText);
+                    savePosts();
+                    renderPosts(); // 다시 렌더링하여 댓글을 즉시 보여줍니다.
+                }
+            });
+            
+            // 상태 토글 스위치 이벤트
+            const statusToggle = postElement.querySelector('.status-toggle');
+            statusToggle.addEventListener('change', (event) => {
+                updatePostStatus(post.id, event.target.checked);
+            });
+
+            return postElement;
+        }
+
+        // 게시물 상태를 업데이트하는 함수
+        function updatePostStatus(postId, isResolved) {
+            const postToUpdate = posts.find(p => p.id === postId);
+            if (postToUpdate) {
+                postToUpdate.isResolved = isResolved;
+                savePosts();
+                renderPosts();
+            }
+        }
+
+        // 게시물 목록을 렌더링하는 함수
+        function renderPosts() {
+            postsList.innerHTML = '';
+            
+            let filteredPosts = posts;
+
+            // 검색어 필터링
+            if (currentSearchTerm) {
+                filteredPosts = filteredPosts.filter(post => post.content.toLowerCase().includes(currentSearchTerm));
+            }
+            
+            // 탭 필터링
+            filteredPosts = filteredPosts.filter(post => {
+                if (currentFilter === 'all') {
+                    return true;
+                }
+                if (currentFilter === 'waiting') {
+                    return !post.isResolved;
+                }
+                if (currentFilter === 'teacher') {
+                    return post.isPrivate;
+                }
+                if (currentFilter === 'friends') {
+                    return !post.isPrivate;
+                }
+                return false;
+            });
+
+            // 게시물을 날짜 순서대로 정렬합니다.
+            const sortedPosts = filteredPosts.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            // 페이지네이션
+            const postsToShow = sortedPosts.slice(0, (currentPage + 1) * POSTS_PER_PAGE);
+
+            if (postsToShow.length < sortedPosts.length) {
+                loadMoreContainer.classList.remove('hidden');
+            } else {
+                loadMoreContainer.classList.add('hidden');
+            }
+
+            let lastDate = '';
+            postsToShow.forEach(post => {
+                // 날짜별 그룹핑
+                if (post.date !== lastDate) {
+                    const dateHeader = document.createElement('h3');
+                    dateHeader.className = 'font-bold text-xl text-pink-500 mt-4 mb-2';
+                    dateHeader.textContent = `🗓️ ${post.date}`;
+                    postsList.appendChild(dateHeader);
+                    lastDate = post.date;
+                }
+                postsList.appendChild(createPostElement(post));
+            });
+            updateInboxCount();
+        }
+
+        // 새로운 고민을 추가하는 함수
+        function addNewPost(isPrivate) {
+            const content = contentInput.value.trim();
+            const date = dateInput.value;
+
+            if (!content) {
+                showMessageModal('고민 내용을 입력해주세요.');
+                return;
+            }
+
+            // 새로운 게시물 객체 생성
+            const newPost = {
+                id: Date.now().toString(), // 고유 ID
+                date: date,
+                content: content,
+                isPrivate: isPrivate,
+                isResolved: false, // 모든 게시물은 기본적으로 답변 대기 상태
+                nickname: generateNickname(),
+                comments: []
+            };
+
+            // 배열에 추가 및 localStorage에 저장
+            posts.push(newPost);
+            savePosts();
+
+            // UI 업데이트
+            currentPage = 0; // 새 게시물 추가 시 페이지네이션 초기화
+            renderPosts();
+            
+            // 입력창 초기화
+            contentInput.value = '';
+        }
+        
+        // 필터 탭 이벤트 리스너
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                tabBtns.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.id.replace('tab-', '');
+                currentPage = 0;
+                renderPosts();
+            });
+        });
+
+        // 버튼 이벤트 리스너들
+        teacherBtn.addEventListener('click', () => {
+            addNewPost(true);
+            showMessageModal('선생님에게만 비밀스럽게 공유되었습니다. 🔒');
+        });
+
+        friendsBtn.addEventListener('click', () => {
+            addNewPost(false);
+            showMessageModal('친구들과 고민이 공유되었습니다. 💖');
+        });
+
+        loadMoreBtn.addEventListener('click', () => {
+            currentPage++;
+            renderPosts();
+        });
+
+        // 비밀번호 모달 확인 버튼 이벤트 리스너
+        passwordSubmitBtn.addEventListener('click', () => {
+            const enteredPassword = passwordInput.value;
+            if (enteredPassword === PASSWORD) {
+                const postId = passwordModal.dataset.postId;
+                const postElement = document.querySelector(`[data-post-id="${postId}"]`);
+                const contentElement = postElement.querySelector('.blur-content');
+                if (contentElement) {
+                    contentElement.classList.remove('blur-content');
+                    // 비밀번호 해제 후에는 클릭 이벤트를 제거합니다.
+                    contentElement.onclick = null;
+                }
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+            } else {
+                showMessageModal('비밀번호가 틀렸어요!');
+                passwordInput.value = '';
+            }
+        });
+        
+        // 메시지 모달 닫기 버튼 이벤트 리스너
+        messageCloseBtn.addEventListener('click', () => {
+            messageModal.style.display = 'none';
+        });
+
+        // 모달 바깥쪽 클릭 시 모달 닫기
+        window.addEventListener('click', (event) => {
+            if (event.target === passwordModal) {
+                passwordModal.style.display = 'none';
+                passwordInput.value = '';
+            }
+            if (event.target === messageModal) {
+                messageModal.style.display = 'none';
+            }
+        });
+
+    </script>
+</body>
+</html>
